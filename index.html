@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Aethoria — The Floating Realm</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════════
+   RESET & ROOT
+══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#030510;
+  --deep:#07091a;
+  --panel:rgba(10,12,28,0.85);
+  --gold:#c9a84c;
+  --gold2:#e8c96a;
+  --gold3:#f5e090;
+  --silver:#8fa8c8;
+  --violet:#7b4fc9;
+  --azure:#3a6fbf;
+  --ember:#e05c2a;
+  --white:#f0ece0;
+  --parchment:#d6c9a8;
+  --border:rgba(201,168,76,0.18);
+  --glass:rgba(10,12,30,0.7);
+  --transition:0.55s cubic-bezier(0.16,1,0.3,1);
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:'Lora',Georgia,serif;
+  font-size:17px;
+  line-height:1.85;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ══════════════════════════════════════════════
+   CUSTOM CURSOR
+══════════════════════════════════════════════ */
+#cursor{
+  position:fixed;width:12px;height:12px;
+  background:var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s,width 0.3s,height 0.3s,background 0.3s;
+  mix-blend-mode:screen;
+}
+#cursor-aura{
+  position:fixed;width:40px;height:40px;
+  border:1px solid rgba(201,168,76,0.4);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.18s ease,width 0.4s,height 0.4s,border-color 0.3s;
+}
+body:hover #cursor{opacity:1}
+
+/* ══════════════════════════════════════════════
+   LOADING SCREEN
+══════════════════════════════════════════════ */
+#loader{
+  position:fixed;inset:0;z-index:10000;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  transition:opacity 0.8s ease,visibility 0.8s;
+}
+#loader.hidden{opacity:0;visibility:hidden}
+.loader-emblem{
+  font-family:'Cinzel Decorative',serif;
+  font-size:3.5rem;color:var(--gold);
+  animation:loaderPulse 1.2s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 30px rgba(201,168,76,0.8));
+}
+@keyframes loaderPulse{
+  from{transform:scale(0.92);opacity:0.7}
+  to{transform:scale(1.08);opacity:1}
+}
+.loader-bar-wrap{
+  width:220px;height:2px;
+  background:rgba(201,168,76,0.15);
+  margin-top:32px;overflow:hidden;
+}
+.loader-bar{
+  height:100%;width:0%;
+  background:linear-gradient(to right,var(--violet),var(--gold),var(--gold2));
+  animation:loadFill 2s ease forwards;
+}
+@keyframes loadFill{from{width:0%}to{width:100%}}
+.loader-text{
+  font-family:'Cinzel',serif;
+  font-size:0.7rem;letter-spacing:0.35em;
+  color:var(--silver);margin-top:16px;
+  text-transform:uppercase;
+}
+
+/* ══════════════════════════════════════════════
+   SCROLL PROGRESS BAR
+══════════════════════════════════════════════ */
+#progress{
+  position:fixed;top:0;left:0;height:2px;
+  background:linear-gradient(to right,var(--violet),var(--gold),var(--ember));
+  z-index:9997;width:0%;transition:width 0.1s;
+  box-shadow:0 0 10px rgba(201,168,76,0.6);
+}
+
+/* ══════════════════════════════════════════════
+   CANVAS / PARTICLES
+══════════════════════════════════════════════ */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ══════════════════════════════════════════════
+   NAV
+══════════════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 56px;height:72px;
+  background:linear-gradient(to bottom,rgba(3,5,16,0.98) 0%,rgba(3,5,16,0.0) 100%);
+  border-bottom:1px solid rgba(201,168,76,0.08);
+  transition:background 0.4s;
+}
+nav.scrolled{
+  background:rgba(3,5,16,0.97)!important;
+  border-bottom-color:rgba(201,168,76,0.15);
+  backdrop-filter:blur(20px);
+}
+.nav-logo{
+  font-family:'Cinzel Decorative',serif;
+  font-size:1.05rem;color:var(--gold);
+  letter-spacing:0.1em;cursor:pointer;
+  text-shadow:0 0 20px rgba(201,168,76,0.5);
+  transition:text-shadow 0.3s;
+  user-select:none;
+}
+.nav-logo:hover{text-shadow:0 0 35px rgba(201,168,76,0.9)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{
+  font-family:'Cinzel',serif;font-size:0.72rem;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--silver);text-decoration:none;
+  cursor:pointer;position:relative;
+  transition:color 0.3s;padding:4px 0;
+  user-select:none;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:0;left:0;
+  width:0%;height:1px;
+  background:var(--gold);
+  transition:width 0.35s ease;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--gold2)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+
+/* Hamburger */
+.ham{
+  display:none;flex-direction:column;gap:5px;
+  cursor:pointer;padding:8px;background:none;border:none;
+}
+.ham span{
+  display:block;width:24px;height:1.5px;
+  background:var(--gold);transition:all 0.3s;
+}
+.ham.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.ham.open span:nth-child(2){opacity:0}
+.ham.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+.mobile-menu{
+  position:fixed;top:72px;left:0;right:0;
+  background:rgba(3,5,16,0.98);backdrop-filter:blur(20px);
+  padding:24px 32px;border-bottom:1px solid var(--border);
+  z-index:499;
+  transform:translateY(-110%);opacity:0;
+  transition:transform 0.4s ease,opacity 0.4s ease;
+}
+.mobile-menu.open{transform:translateY(0);opacity:1}
+.mobile-menu a{
+  display:block;font-family:'Cinzel',serif;
+  font-size:0.9rem;letter-spacing:0.2em;
+  color:var(--silver);padding:14px 0;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;transition:color 0.3s;
+  text-transform:uppercase;
+}
+.mobile-menu a:last-child{border-bottom:none}
+.mobile-menu a:hover{color:var(--gold2)}
+
+/* ══════════════════════════════════════════════
+   PAGE SYSTEM
+══════════════════════════════════════════════ */
+.page{
+  display:none;min-height:100vh;
+  position:relative;z-index:1;
+}
+.page.active{display:block}
+.page-enter{animation:pageEnter 0.6s cubic-bezier(0.16,1,0.3,1) forwards}
+@keyframes pageEnter{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ══════════════════════════════════════════════
+   REUSABLE
+══════════════════════════════════════════════ */
+.container{max-width:1200px;margin:0 auto;padding:0 48px}
+.section-eye{
+  font-family:'Cinzel',serif;font-size:0.68rem;
+  letter-spacing:0.4em;text-transform:uppercase;
+  color:var(--gold);display:block;margin-bottom:12px;
+}
+.section-heading{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(1.8rem,4vw,2.9rem);
+  color:var(--white);line-height:1.15;margin-bottom:24px;
+}
+.section-heading em{color:var(--gold);font-style:normal}
+.divider{
+  width:80px;height:1px;
+  background:linear-gradient(to right,var(--gold),transparent);
+  margin:20px 0;
+}
+.divider.center{margin:20px auto}
+
+/* BUTTONS */
+.btn{
+  font-family:'Cinzel',serif;font-size:0.72rem;
+  letter-spacing:0.22em;text-transform:uppercase;
+  border:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:10px;
+  padding:15px 40px;text-decoration:none;
+  position:relative;overflow:hidden;
+  transition:all 0.35s ease;user-select:none;
+}
+.btn::before{
+  content:'';position:absolute;inset:0;
+  background:rgba(255,255,255,0.07);
+  transform:translateX(-101%);
+  transition:transform 0.4s ease;
+}
+.btn:hover::before{transform:translateX(0)}
+
+.btn-gold{
+  background:linear-gradient(135deg,#c9a84c,#a8782a);
+  color:#05060f;
+  clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+  box-shadow:0 4px 24px rgba(201,168,76,0.25);
+}
+.btn-gold:hover{
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  box-shadow:0 8px 40px rgba(201,168,76,0.5);
+  transform:translateY(-3px);
+}
+.btn-ghost{
+  background:transparent;color:var(--silver);
+  border:1px solid rgba(201,168,76,0.3);
+  clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+}
+.btn-ghost:hover{
+  color:var(--gold2);border-color:var(--gold);
+  box-shadow:0 0 28px rgba(201,168,76,0.15),inset 0 0 20px rgba(201,168,76,0.04);
+  transform:translateY(-3px);
+}
+.btn-outline{
+  background:transparent;color:var(--gold);
+  border:1px solid var(--gold);
+  clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+}
+.btn-outline:hover{
+  background:rgba(201,168,76,0.1);
+  box-shadow:0 0 30px rgba(201,168,76,0.2);
+  transform:translateY(-3px);
+}
+.btn-arrow::after{content:'→';font-family:monospace;font-size:1rem}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.up{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal-left.up{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal-right.up{opacity:1;transform:translateX(0)}
+
+/* GLASS CARD */
+.glass{
+  background:var(--glass);
+  border:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  transition:border-color 0.35s,box-shadow 0.35s,transform 0.35s;
+}
+.glass:hover{
+  border-color:rgba(201,168,76,0.4);
+  box-shadow:0 20px 60px rgba(0,0,0,0.4),0 0 30px rgba(201,168,76,0.08);
+  transform:translateY(-6px);
+}
+
+/* ══════════════════════════════════════════════
+   HOME PAGE
+══════════════════════════════════════════════ */
+#home{overflow:hidden}
+
+/* Hero */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:0 24px;
+  position:relative;
+}
+
+/* Floating islands parallax */
+.island-float{
+  position:absolute;pointer-events:none;
+  animation:floatIsland 6s ease-in-out infinite alternate;
+}
+.island-float:nth-child(1){left:5%;top:18%;animation-delay:0s;animation-duration:7s}
+.island-float:nth-child(2){right:8%;top:25%;animation-delay:-2s;animation-duration:8s}
+.island-float:nth-child(3){left:15%;bottom:22%;animation-delay:-4s;animation-duration:6s}
+.island-float:nth-child(4){right:12%;bottom:30%;animation-delay:-1s;animation-duration:9s}
+@keyframes floatIsland{
+  from{transform:translateY(0) rotate(-1deg)}
+  to{transform:translateY(-18px) rotate(1deg)}
+}
+
+.hero-glow{
+  position:absolute;width:900px;height:900px;
+  border-radius:50%;
+  background:radial-gradient(ellipse,
+    rgba(123,79,201,0.12) 0%,
+    rgba(58,111,191,0.08) 35%,
+    rgba(201,168,76,0.04) 60%,
+    transparent 75%);
+  animation:heroGlow 5s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+@keyframes heroGlow{
+  from{transform:scale(0.88);opacity:0.6}
+  to{transform:scale(1.12);opacity:1}
+}
+
+/* Rune ring */
+.rune-system{position:relative;width:260px;height:260px;margin-bottom:44px}
+.ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:1px solid rgba(201,168,76,0.2);
+}
+.ring-1{animation:spin 25s linear infinite}
+.ring-2{inset:20px;border-color:rgba(201,168,76,0.12);border-style:dashed;animation:spin 18s linear infinite reverse}
+.ring-3{inset:40px;border-color:rgba(123,79,201,0.15);animation:spin 35s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.rune-dots{position:absolute;inset:0;animation:spin 25s linear infinite}
+.rune-dot{
+  position:absolute;width:5px;height:5px;
+  background:var(--gold);border-radius:50%;
+  box-shadow:0 0 8px var(--gold);
+}
+.core{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.core-symbol{
+  font-size:5rem;
+  filter:drop-shadow(0 0 25px rgba(201,168,76,0.8));
+  animation:breathe 3.5s ease-in-out infinite alternate;
+}
+@keyframes breathe{
+  from{transform:scale(1);filter:drop-shadow(0 0 25px rgba(201,168,76,0.7))}
+  to{transform:scale(1.1);filter:drop-shadow(0 0 45px rgba(201,168,76,1))}
+}
+
+.hero-eyebrow{
+  font-family:'Cinzel',serif;font-size:0.7rem;
+  letter-spacing:0.42em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:18px;
+  opacity:0;animation:fadeSlideUp 0.9s 0.2s forwards;
+}
+.hero-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(3.5rem,9vw,8rem);
+  font-weight:900;line-height:1;
+  background:linear-gradient(135deg,var(--gold3) 0%,var(--gold) 40%,var(--gold2) 70%,var(--white) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 0 40px rgba(201,168,76,0.3));
+  opacity:0;animation:fadeSlideUp 0.9s 0.5s forwards;
+  letter-spacing:0.06em;
+}
+.hero-sub{
+  font-family:'Lora',serif;font-style:italic;
+  font-size:1.15rem;color:var(--silver);
+  margin-top:22px;max-width:540px;
+  opacity:0;animation:fadeSlideUp 0.9s 0.8s forwards;
+}
+.hero-line{
+  width:140px;height:1px;
+  background:linear-gradient(to right,transparent,var(--gold),transparent);
+  margin:36px auto;opacity:0;animation:fadeSlideUp 0.9s 1s forwards;
+}
+.hero-desc{
+  max-width:660px;color:var(--parchment);
+  font-size:1rem;opacity:0;animation:fadeSlideUp 0.9s 1.2s forwards;
+}
+.hero-btns{
+  display:flex;gap:20px;justify-content:center;flex-wrap:wrap;
+  margin-top:48px;opacity:0;animation:fadeSlideUp 0.9s 1.5s forwards;
+}
+@keyframes fadeSlideUp{
+  from{opacity:0;transform:translateY(22px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* Scroll indicator */
+.scroll-hint{
+  position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:fadeSlideUp 0.9s 2s forwards;
+}
+.scroll-hint span{
+  font-family:'Cinzel',serif;font-size:0.6rem;
+  letter-spacing:0.35em;color:var(--silver);text-transform:uppercase;
+}
+.scroll-mouse{
+  width:22px;height:34px;border:1px solid rgba(201,168,76,0.4);
+  border-radius:11px;display:flex;justify-content:center;padding-top:6px;
+}
+.scroll-wheel{
+  width:3px;height:7px;background:var(--gold);border-radius:2px;
+  animation:scrollAnim 1.6s ease-in-out infinite;
+}
+@keyframes scrollAnim{
+  0%{transform:translateY(0);opacity:1}
+  100%{transform:translateY(10px);opacity:0}
+}
+
+/* Stats strip */
+.stats-strip{
+  background:linear-gradient(135deg,rgba(10,12,28,0.95),rgba(7,9,20,0.98));
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:48px 0;
+}
+.stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  divide-x:1px solid var(--border);text-align:center;
+  max-width:1000px;margin:0 auto;
+}
+.stat-item{
+  padding:24px 16px;
+  border-right:1px solid var(--border);
+}
+.stat-item:last-child{border-right:none}
+.stat-num{
+  font-family:'Cinzel Decorative',serif;
+  font-size:2.4rem;color:var(--gold);
+  display:block;line-height:1;
+  filter:drop-shadow(0 0 10px rgba(201,168,76,0.4));
+}
+.stat-lbl{
+  font-family:'Cinzel',serif;font-size:0.65rem;
+  letter-spacing:0.25em;color:var(--silver);
+  text-transform:uppercase;margin-top:8px;display:block;
+}
+
+/* Lore cards */
+.lore-section{padding:100px 0}
+.lore-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:24px;margin-top:60px;
+}
+.lore-card{
+  padding:40px 30px;position:relative;overflow:hidden;
+}
+.lore-card::before{
+  content:'';position:absolute;top:0;left:0;
+  width:100%;height:3px;
+  background:linear-gradient(to right,var(--gold),transparent);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.45s ease;
+}
+.lore-card:hover::before{transform:scaleX(1)}
+.lore-card-num{
+  font-family:'Cinzel Decorative',serif;
+  font-size:0.65rem;color:rgba(201,168,76,0.3);
+  letter-spacing:0.3em;margin-bottom:20px;display:block;
+}
+.lore-card-icon{font-size:2rem;margin-bottom:16px;display:block}
+.lore-card h3{
+  font-family:'Cinzel',serif;font-size:1rem;
+  color:var(--gold2);letter-spacing:0.08em;margin-bottom:14px;
+}
+.lore-card p{color:var(--silver);font-size:0.93rem;line-height:1.8}
+
+/* ══════════════════════════════════════════════
+   ABOUT PAGE
+══════════════════════════════════════════════ */
+#about{padding:130px 0 100px}
+
+.about-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:start;margin-bottom:100px;
+}
+.about-text p{color:var(--parchment);margin-bottom:20px;font-size:1rem}
+.about-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 20px;border:1px solid var(--border);
+  font-family:'Cinzel',serif;font-size:0.7rem;
+  letter-spacing:0.15em;color:var(--gold);
+  margin-bottom:24px;
+}
+
+/* World map visual */
+.map-container{
+  position:relative;aspect-ratio:1;
+  border:1px solid var(--border);
+  overflow:hidden;
+}
+.map-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 40%,
+    rgba(58,111,191,0.25) 0%,
+    rgba(123,79,201,0.15) 35%,
+    rgba(3,5,16,0.9) 70%);
+}
+.map-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.map-label{
+  font-family:'Cinzel',serif;font-size:0.55rem;
+  letter-spacing:0.12em;fill:rgba(201,168,76,0.8);
+}
+.pulse-ring{
+  position:absolute;width:16px;height:16px;
+  background:var(--gold);border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+.pulse-ring::after{
+  content:'';position:absolute;inset:-8px;
+  border:1px solid var(--gold);border-radius:50%;
+  animation:pingRing 2s ease-out infinite;
+}
+@keyframes pingRing{
+  0%{transform:scale(1);opacity:0.7}
+  100%{transform:scale(2.5);opacity:0}
+}
+
+/* Timeline */
+.timeline{position:relative;padding-left:44px;margin-top:60px}
+.timeline::before{
+  content:'';position:absolute;left:6px;top:0;bottom:0;
+  width:1px;
+  background:linear-gradient(to bottom,var(--gold),transparent);
+}
+.tl-item{margin-bottom:48px;position:relative}
+.tl-item::before{
+  content:'';position:absolute;left:-40px;top:5px;
+  width:12px;height:12px;
+  border:1px solid var(--gold);background:var(--bg);
+  transform:rotate(45deg);
+}
+.tl-year{
+  font-family:'Cinzel',serif;font-size:0.65rem;
+  letter-spacing:0.2em;color:var(--gold);margin-bottom:4px;
+}
+.tl-item h3{
+  font-family:'Cinzel',serif;font-size:0.95rem;
+  color:var(--white);margin-bottom:8px;
+}
+.tl-item p{color:var(--silver);font-size:0.9rem}
+
+/* ══════════════════════════════════════════════
+   FEATURES PAGE
+══════════════════════════════════════════════ */
+#features{padding:130px 0 100px}
+
+.features-header{text-align:center;margin-bottom:80px}
+.features-header p{color:var(--silver);max-width:580px;margin:0 auto;font-size:1rem}
+
+.realms-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:28px;margin-bottom:80px;
+}
+.realm-card{
+  padding:44px 38px;position:relative;overflow:hidden;
+}
+.realm-card-glow{
+  position:absolute;top:-60px;right:-60px;
+  width:200px;height:200px;border-radius:50%;
+  opacity:0;transition:opacity 0.4s;
+}
+.realm-card:hover .realm-card-glow{opacity:1}
+.realm-card.gold-theme .realm-card-glow{background:radial-gradient(rgba(201,168,76,0.12),transparent 70%)}
+.realm-card.azure-theme .realm-card-glow{background:radial-gradient(rgba(58,111,191,0.15),transparent 70%)}
+.realm-card.violet-theme .realm-card-glow{background:radial-gradient(rgba(123,79,201,0.15),transparent 70%)}
+.realm-card.ember-theme .realm-card-glow{background:radial-gradient(rgba(224,92,42,0.12),transparent 70%)}
+
+.realm-badge{
+  display:inline-block;font-family:'Cinzel',serif;
+  font-size:0.62rem;letter-spacing:0.25em;
+  padding:4px 14px;border:1px solid currentColor;
+  text-transform:uppercase;margin-bottom:18px;
+}
+.badge-gold{color:var(--gold)}
+.badge-azure{color:#6fa8d0}
+.badge-violet{color:#b07ee8}
+.badge-ember{color:#e08060}
+
+.realm-card h3{
+  font-family:'Cinzel Decorative',serif;
+  font-size:1.45rem;color:var(--white);margin-bottom:14px;
+}
+.realm-card>p{color:var(--silver);font-size:0.93rem;margin-bottom:24px;line-height:1.8}
+
+.realm-stats-row{
+  display:flex;gap:20px;
+  border-top:1px solid var(--border);padding-top:20px;
+}
+.rs{flex:1}
+.rs-val{
+  font-family:'Cinzel',serif;font-size:1.3rem;
+  color:var(--gold);display:block;line-height:1.2;
+}
+.rs-lbl{font-size:0.75rem;color:var(--silver)}
+
+/* Stat bars */
+.bars-section{
+  padding:60px;background:var(--glass);
+  border:1px solid var(--border);margin-bottom:40px;
+}
+.bars-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:1.4rem;color:var(--gold);
+  margin-bottom:40px;text-align:center;
+}
+.bar-row{margin-bottom:26px}
+.bar-label{
+  display:flex;justify-content:space-between;
+  font-family:'Cinzel',serif;font-size:0.75rem;
+  letter-spacing:0.1em;color:var(--silver);margin-bottom:8px;
+}
+.bar-track{
+  height:6px;background:rgba(201,168,76,0.1);
+  border-radius:3px;overflow:hidden;
+  position:relative;
+}
+.bar-fill{
+  height:100%;border-radius:3px;width:0%;
+  transition:width 1.4s cubic-bezier(0.16,1,0.3,1);
+}
+.bar-fill.gold{background:linear-gradient(to right,var(--violet),var(--gold))}
+.bar-fill.azure{background:linear-gradient(to right,var(--azure),#6fa8d0)}
+.bar-fill.violet{background:linear-gradient(to right,var(--violet),#c07ae8)}
+.bar-fill.ember{background:linear-gradient(to right,var(--ember),#e09060)}
+
+/* Magic elements */
+.magic-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+.magic-pill{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 20px;border:1px solid var(--border);
+  background:rgba(10,12,30,0.6);
+  transition:all 0.35s ease;cursor:default;position:relative;overflow:hidden;
+}
+.magic-pill::before{
+  content:'';position:absolute;inset:0;
+  background:rgba(201,168,76,0.04);
+  transform:translateX(-101%);transition:transform 0.35s ease;
+}
+.magic-pill:hover::before{transform:translateX(0)}
+.magic-pill:hover{border-color:rgba(201,168,76,0.4);transform:translateY(-4px)}
+.magic-pill-icon{font-size:1.6rem;flex-shrink:0}
+.magic-pill-name{
+  font-family:'Cinzel',serif;font-size:0.78rem;
+  letter-spacing:0.1em;color:var(--gold2);display:block;
+}
+.magic-pill-sub{font-size:0.78rem;color:var(--silver)}
+
+/* ══════════════════════════════════════════════
+   GALLERY PAGE
+══════════════════════════════════════════════ */
+#gallery{padding:130px 0 100px}
+.gallery-header{text-align:center;margin-bottom:60px}
+.gallery-header p{color:var(--silver);max-width:540px;margin:0 auto}
+
+/* Filter */
+.filter-bar{
+  display:flex;gap:12px;justify-content:center;
+  flex-wrap:wrap;margin-bottom:50px;
+}
+.f-btn{
+  font-family:'Cinzel',serif;font-size:0.68rem;
+  letter-spacing:0.2em;text-transform:uppercase;
+  padding:9px 24px;background:transparent;
+  border:1px solid rgba(201,168,76,0.2);
+  color:var(--silver);cursor:pointer;
+  transition:all 0.3s ease;position:relative;overflow:hidden;
+}
+.f-btn::before{
+  content:'';position:absolute;inset:0;
+  background:rgba(201,168,76,0.08);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.35s ease;
+}
+.f-btn:hover::before,.f-btn.active::before{transform:scaleX(1)}
+.f-btn:hover,.f-btn.active{color:var(--gold2);border-color:var(--gold)}
+
+/* Masonry grid */
+.masonry{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-auto-rows:230px;
+  gap:14px;
+}
+.gi:nth-child(1){grid-row:span 2}
+.gi:nth-child(4){grid-column:span 2}
+.gi:nth-child(6){grid-row:span 2}
+
+.gi{
+  position:relative;overflow:hidden;
+  border:1px solid rgba(201,168,76,0.08);
+  cursor:pointer;
+  transition:border-color 0.35s;
+}
+.gi:hover{border-color:rgba(201,168,76,0.4)}
+
+.gi-scene{
+  width:100%;height:100%;
+  transition:transform 0.6s cubic-bezier(0.16,1,0.3,1);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.gi:hover .gi-scene{transform:scale(1.08)}
+
+.gi-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,
+    rgba(3,5,16,0.92) 0%,
+    rgba(3,5,16,0.4) 40%,
+    transparent 70%);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:22px;opacity:0;transition:opacity 0.35s;
+}
+.gi:hover .gi-overlay{opacity:1}
+.gi-tag{
+  font-family:'Cinzel',serif;font-size:0.58rem;
+  letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:6px;display:block;
+}
+.gi-overlay h4{
+  font-family:'Cinzel',serif;font-size:0.88rem;
+  letter-spacing:0.1em;color:var(--white);margin-bottom:4px;
+}
+.gi-overlay p{font-size:0.78rem;color:var(--silver)}
+
+/* Lightbox */
+#lightbox{
+  position:fixed;inset:0;z-index:8000;
+  background:rgba(3,5,16,0.97);
+  display:none;align-items:center;justify-content:center;
+  flex-direction:column;
+  animation:lbIn 0.35s ease;
+}
+#lightbox.open{display:flex}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
+.lb-content{
+  max-width:800px;width:90%;
+  border:1px solid var(--border);
+  background:var(--deep);padding:40px;
+  position:relative;
+}
+.lb-close{
+  position:absolute;top:16px;right:16px;
+  background:none;border:none;color:var(--silver);
+  font-size:1.5rem;cursor:pointer;
+  transition:color 0.2s;
+}
+.lb-close:hover{color:var(--gold)}
+.lb-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:1.4rem;color:var(--gold);margin-bottom:16px;
+}
+.lb-body{color:var(--parchment);font-size:0.97rem;line-height:1.85}
+
+/* Gallery info row */
+.gallery-info{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:32px;margin-top:60px;
+}
+.gi-info-card{padding:36px;border:1px solid var(--border);background:var(--glass)}
+.gi-info-card h3{
+  font-family:'Cinzel',serif;font-size:0.95rem;
+  color:var(--gold2);letter-spacing:0.1em;margin-bottom:14px;
+}
+.gi-info-card p{color:var(--silver);font-size:0.92rem}
+
+/* ══════════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════════ */
+footer{
+  position:relative;z-index:1;
+  border-top:1px solid var(--border);
+  padding:0 48px;
+}
+.footer-inner{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:48px;padding:60px 0 48px;
+}
+.footer-brand h3{
+  font-family:'Cinzel Decorative',serif;
+  font-size:1rem;color:var(--gold);margin-bottom:12px;
+}
+.footer-brand p{color:var(--silver);font-size:0.85rem}
+
+.footer-nav h4,.footer-contact h4{
+  font-family:'Cinzel',serif;font-size:0.7rem;
+  letter-spacing:0.25em;color:var(--gold);
+  text-transform:uppercase;margin-bottom:18px;
+}
+.footer-nav ul{list-style:none}
+.footer-nav li{margin-bottom:10px}
+.footer-nav a{
+  font-size:0.85rem;color:var(--silver);
+  cursor:pointer;transition:color 0.2s;text-decoration:none;
+  user-select:none;
+}
+.footer-nav a:hover{color:var(--gold2)}
+
+.footer-contact p{color:var(--silver);font-size:0.85rem;margin-bottom:8px}
+
+.footer-bottom{
+  border-top:1px solid var(--border);padding:20px 0;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+}
+.footer-bottom p{
+  font-family:'Cinzel',serif;font-size:0.62rem;
+  letter-spacing:0.2em;color:rgba(143,168,200,0.35);
+}
+.footer-bottom span{color:var(--gold);opacity:0.5}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════ */
+@media(max-width:1000px){
+  nav{padding:0 28px}
+  .container{padding:0 28px}
+  .nav-links{display:none}
+  .ham{display:flex}
+  .about-grid{grid-template-columns:1fr;gap:48px}
+  .realms-grid{grid-template-columns:1fr}
+  .lore-grid{grid-template-columns:1fr}
+  .magic-grid{grid-template-columns:1fr 1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .stat-item:nth-child(2){border-right:none}
+  .masonry{grid-template-columns:1fr 1fr;grid-auto-rows:200px}
+  .gi:nth-child(1){grid-row:span 1}
+  .gi:nth-child(4){grid-column:span 1}
+  .gi:nth-child(6){grid-row:span 1}
+  .gallery-info{grid-template-columns:1fr}
+  .footer-inner{grid-template-columns:1fr;gap:32px}
+  .bars-section{padding:36px 24px}
+}
+@media(max-width:640px){
+  .hero-title{font-size:3rem}
+  .magic-grid{grid-template-columns:1fr}
+  .masonry{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .hero-btns{flex-direction:column;align-items:center}
+  .island-float{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-aura"></div>
+
+<!-- Progress bar -->
+<div id="progress"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-emblem">⬡</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <p class="loader-text">Ascending to the Floating Realm…</p>
+</div>
+
+<!-- Canvas -->
+<canvas id="sky"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo" onclick="goTo('home')">✦ AETHORIA</div>
+  <ul class="nav-links">
+    <li><a onclick="goTo('home')" id="nl-home" class="active">Home</a></li>
+    <li><a onclick="goTo('about')" id="nl-about">About</a></li>
+    <li><a onclick="goTo('features')" id="nl-features">The Realms</a></li>
+    <li><a onclick="goTo('gallery')" id="nl-gallery">Gallery</a></li>
+  </ul>
+  <button class="ham" id="ham" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mob">
+  <a onclick="goTo('home');closeMob()">Home</a>
+  <a onclick="goTo('about');closeMob()">About</a>
+  <a onclick="goTo('features');closeMob()">The Realms</a>
+  <a onclick="goTo('gallery');closeMob()">Gallery</a>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <div class="lb-content">
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+    <h2 class="lb-title" id="lb-title"></h2>
+    <div class="lb-body" id="lb-body"></div>
+  </div>
+</div>
+
+<!-- ═══════ HOME ═══════ -->
+<section class="page active" id="home">
+
+  <!-- Floating island silhouettes -->
+  <div class="island-float" style="left:4%;top:20%">
+    <svg width="120" height="55" viewBox="0 0 120 55" fill="none">
+      <ellipse cx="60" cy="38" rx="58" ry="16" fill="rgba(201,168,76,0.08)" stroke="rgba(201,168,76,0.2)" stroke-width="0.8"/>
+      <rect x="35" y="10" width="50" height="30" rx="3" fill="rgba(12,14,30,0.7)"/>
+      <polygon points="52,10 56,0 60,10" fill="rgba(201,168,76,0.35)"/>
+      <polygon points="62,10 66,-6 70,10" fill="rgba(201,168,76,0.55)"/>
+    </svg>
+  </div>
+  <div class="island-float" style="right:5%;top:22%">
+    <svg width="100" height="45" viewBox="0 0 100 45" fill="none">
+      <ellipse cx="50" cy="32" rx="48" ry="13" fill="rgba(123,79,201,0.08)" stroke="rgba(123,79,201,0.2)" stroke-width="0.8"/>
+      <rect x="25" y="8" width="50" height="25" rx="3" fill="rgba(12,14,30,0.7)"/>
+      <polygon points="42,8 46,0 50,8" fill="rgba(123,79,201,0.4)"/>
+      <polygon points="52,8 55,-4 58,8" fill="rgba(123,79,201,0.6)"/>
+    </svg>
+  </div>
+  <div class="island-float" style="left:10%;bottom:18%">
+    <svg width="90" height="40" viewBox="0 0 90 40" fill="none">
+      <ellipse cx="45" cy="28" rx="43" ry="12" fill="rgba(58,111,191,0.08)" stroke="rgba(58,111,191,0.2)" stroke-width="0.8"/>
+      <rect x="20" y="6" width="50" height="23" rx="3" fill="rgba(12,14,30,0.7)"/>
+      <polygon points="38,6 42,-2 46,6" fill="rgba(58,111,191,0.45)"/>
+    </svg>
+  </div>
+  <div class="island-float" style="right:8%;bottom:25%">
+    <svg width="80" height="35" viewBox="0 0 80 35" fill="none">
+      <ellipse cx="40" cy="25" rx="38" ry="10" fill="rgba(224,92,42,0.07)" stroke="rgba(224,92,42,0.2)" stroke-width="0.8"/>
+      <rect x="18" y="5" width="44" height="21" rx="3" fill="rgba(12,14,30,0.7)"/>
+      <polygon points="33,5 37,-2 41,5" fill="rgba(224,92,42,0.45)"/>
+      <polygon points="43,5 46,0 49,5" fill="rgba(224,92,42,0.35)"/>
+    </svg>
+  </div>
+
+  <div class="hero">
+    <div class="hero-glow"></div>
+
+    <div class="rune-system">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="ring ring-3"></div>
+      <svg class="rune-dots" style="position:absolute;inset:0;width:100%;height:100%">
+        <circle cx="130" cy="6" r="2.5" fill="#c9a84c" opacity="0.9"/>
+        <circle cx="254" cy="130" r="2" fill="#c9a84c" opacity="0.7"/>
+        <circle cx="130" cy="254" r="2.5" fill="#c9a84c" opacity="0.8"/>
+        <circle cx="6" cy="130" r="2" fill="#c9a84c" opacity="0.7"/>
+      </svg>
+      <div class="core"><div class="core-symbol">⬡</div></div>
+    </div>
+
+    <p class="hero-eyebrow">Welcome to the Floating Realm</p>
+    <h1 class="hero-title">AETHORIA</h1>
+    <p class="hero-sub">Where the sky is the earth and magic flows like rivers of ancient light</p>
+    <div class="hero-line"></div>
+    <p class="hero-desc">
+      Beyond the clouds of the Known World lies a civilization unlike any other — a network of vast, drifting 
+      islands suspended in perpetual sky, bound together by the ancient force known as <em>Aethermancy</em>. 
+      Here, cities rest upon the backs of living stone, and the stars whisper secrets to those who listen.
+    </p>
+    <div class="hero-btns">
+      <button class="btn btn-gold btn-arrow" onclick="goTo('about')">Explore the Lore</button>
+      <button class="btn btn-ghost btn-arrow" onclick="goTo('gallery')">View Gallery</button>
+      <button class="btn btn-outline" onclick="goTo('features')">The Seven Realms</button>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+    </div>
+  </div>
+
+  <!-- Stats strip -->
+  <div class="stats-strip">
+    <div class="stats-row">
+      <div class="stat-item reveal">
+        <span class="stat-num" data-count="47">0</span>
+        <span class="stat-lbl">Million Souls</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num" data-count="300">0</span>
+        <span class="stat-lbl">Inhabited Islands</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num" data-count="7">0</span>
+        <span class="stat-lbl">Great City-States</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num" data-count="10000">0</span>
+        <span class="stat-lbl">Years of History</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lore cards -->
+  <div class="lore-section">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:20px">
+        <span class="section-eye reveal">The Three Pillars</span>
+        <h2 class="section-heading reveal">What Defines <em>Aethoria</em></h2>
+        <div class="divider center"></div>
+        <p class="reveal" style="color:var(--silver);max-width:560px;margin:0 auto">
+          Three great forces have shaped this floating civilization across ten thousand years of sky-born history.
+        </p>
+      </div>
+      <div class="lore-grid">
+        <div class="lore-card glass reveal">
+          <span class="lore-card-num">01</span>
+          <span class="lore-card-icon">⚗️</span>
+          <h3>Aethermancy</h3>
+          <p>The mystical art of weaving sky-energy that fills the space between islands. Every Æthorian child is tested at birth for sensitivity to Aether. Those who carry the gift become Weavers — powering the great sky-bridges, wind-trains, and warships that patrol the Cloud Borders of the realm.</p>
+          <br>
+          <button class="btn btn-ghost" style="font-size:0.62rem;padding:10px 22px" onclick="openLightbox('Aethermancy','Aethermancy is the cornerstone of all Æthorian civilization. The energy — called raw Aether — permeates the atmosphere between the floating islands, invisible to most but vivid to those born with the gift. Weavers learn to perceive Aether as threads of light, which they can gather, shape, and release in controlled bursts of magical force.<br><br>The six elemental types of Aethermancy are Solaris (light and heat), Tempest (storm and force), Luneth (shadow and void), Zephyra (wind and motion), Crystis (ice and stasis), and Ignaur (fire and transformation). A Weaver\'s primary element is determined at birth, and their secondary emerges during adolescent training at the Academy of Solanthis.<br><br>No Weaver has ever been confirmed to master all six elements simultaneously, though the ancient Primarch legends suggest it is possible — and deeply dangerous.')">Learn More →</button>
+        </div>
+        <div class="lore-card glass reveal">
+          <span class="lore-card-num">02</span>
+          <span class="lore-card-icon">🏰</span>
+          <h3>The Floating Cities</h3>
+          <p>Seven great island-cities drift through Aethoria's skies, each unique in culture and form. Solanthis, the Sun Crown, catches the first light of every dawn. Drakmoor, the Iron Isle, is shrouded in permanent storm. Between them, dozens of smaller islands cluster like satellites, trading goods and stories.</p>
+          <br>
+          <button class="btn btn-ghost" style="font-size:0.62rem;padding:10px 22px" onclick="openLightbox('The Floating Cities','The seven great island-cities are the pillars of Æthorian civilization, each with its own culture, economy, and relationship to the Aether that permeates the sky.<br><br><strong style=\'color:var(--gold)\'>Solanthis</strong> — The Sun Crown. Capital and seat of the Council of Winds. Home to the Grand Archive and the Weaver Academy. Population: 12 million.<br><br><strong style=\'color:var(--gold)\'>Drakmoor</strong> — The Iron Isle. Permanently storm-cloaked, militaristic, and home to more Storm-Chosen than anywhere else. Population: 8.5 million.<br><br><strong style=\'color:var(--gold)\'>Vaelstrom</strong> — The Merchant Republic. Positioned at three major wind-route crossings. The island slowly rotates on its axis. Population: 9.2 million.<br><br><strong style=\'color:var(--gold)\'>Emberveil</strong> — The Deep Isle. Lowest altitude; volcanic heat powers legendary sky-steel forges. Population: 5.1 million.')">Explore Cities →</button>
+        </div>
+        <div class="lore-card glass reveal">
+          <span class="lore-card-num">03</span>
+          <span class="lore-card-icon">⚔️</span>
+          <h3>The Sky-Accord</h3>
+          <p>The fragile treaty that ended the Thousand-Year War of the Clouds. Seven signatures. Seven seals. Seven promises tested and nearly broken a hundred times over. The Sky-Accord governs travel routes, trade winds, and the rules of aerial combat — and its collapse would mean the end of civilization.</p>
+          <br>
+          <button class="btn btn-ghost" style="font-size:0.62rem;padding:10px 22px" onclick="openLightbox('The Sky-Accord','The Sky-Accord was signed in the Year 2,800 after the devastating Battle of the Spire — the bloodiest single engagement in Æthorian history, which saw three entire islands partially destroyed and nearly eight million lives lost over three days of aerial warfare.<br><br>The Accord\'s seven articles govern: (1) Neutral wind-roads accessible to all citizens; (2) Prohibited zones around cultural and sacred sites; (3) Rules of engagement for aerial conflict; (4) The unified currency system of the Skymark; (5) Shared maintenance of the great sky-bridges; (6) Protections for nomadic Driftfolk; and (7) The composition and powers of the Council of Winds.<br><br>The Council of Winds — seven representatives, one from each great island — meets quarterly aboard the Accord-Station, a neutral floating platform equidistant from all seven cities. Their decisions require a five-sevenths majority and cannot be overridden by any single island.')">Read the Accord →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ ABOUT ═══════ -->
+<section class="page" id="about">
+  <div class="container">
+
+    <div class="about-grid">
+      <div class="about-text">
+        <span class="section-eye reveal-left">The World</span>
+        <h2 class="section-heading reveal-left">Background &amp; <em>Origins</em></h2>
+        <div class="divider reveal-left"></div>
+
+        <p class="reveal-left">
+          Aethoria did not always float. Ten thousand years ago, the world was a single great continent 
+          called <em>Karath-al-Duun</em> — meaning "the Ground Beneath All Things." Then came the Sundering.
+        </p>
+        <p class="reveal-left">
+          The Sundering was a cataclysmic magical event triggered when seven ancient Warlords simultaneously 
+          attempted to seize the World-Core — the pulsing heart of Aetheric energy buried at the planet's 
+          center. Their combined spell shattered the continent into thousands of pieces, flinging them skyward. 
+          The pieces never came down.
+        </p>
+        <p class="reveal-left">
+          Over centuries, survivors learned to harness Aetheric energy — not just to survive, but to thrive. 
+          They built bridges between islands, tamed sky-whales as beasts of burden, and wove together a new 
+          civilization from the wreckage of the old.
+        </p>
+        <p class="reveal-left">
+          Today, Aethoria is home to forty-seven million souls across three hundred inhabited islands: 
+          the pale <em>Cloudborn</em>, the copper-skinned <em>Driftfolk</em>, and the rare 
+          <em>Storm-Chosen</em>, who carry a permanent charge in their blood.
+        </p>
+        <div class="reveal-left" style="margin-top:32px;display:flex;gap:16px;flex-wrap:wrap">
+          <button class="btn btn-gold btn-arrow" onclick="goTo('features')">See the Realms</button>
+          <button class="btn btn-ghost" onclick="goTo('gallery')">View Gallery</button>
+        </div>
+      </div>
+
+      <div class="reveal-right">
+        <div class="map-container">
+          <div class="map-bg"></div>
+          <div class="map-grid"></div>
+          <svg viewBox="0 0 420 420" style="width:100%;height:100%;position:absolute;inset:0" xmlns="http://www.w3.org/2000/svg">
+            <defs><filter id="gl"><feGaussianBlur stdDeviation="3"/></filter></defs>
+            <!-- Islands -->
+            <ellipse cx="210" cy="80" rx="60" ry="22" fill="rgba(201,168,76,0.15)" stroke="rgba(201,168,76,0.45)" stroke-width="1"/>
+            <text x="210" y="84" text-anchor="middle" class="map-label">SOLANTHIS</text>
+            <ellipse cx="80" cy="200" rx="42" ry="18" fill="rgba(58,111,191,0.18)" stroke="rgba(58,111,191,0.5)" stroke-width="1"/>
+            <text x="80" y="204" text-anchor="middle" class="map-label" style="font-size:0.5rem">DRAKMOOR</text>
+            <ellipse cx="340" cy="175" rx="36" ry="16" fill="rgba(123,79,201,0.18)" stroke="rgba(123,79,201,0.45)" stroke-width="1"/>
+            <text x="340" y="179" text-anchor="middle" class="map-label" style="font-size:0.5rem">VAELSTROM</text>
+            <ellipse cx="210" cy="300" rx="52" ry="20" fill="rgba(201,168,76,0.1)" stroke="rgba(201,168,76,0.3)" stroke-width="1"/>
+            <text x="210" y="304" text-anchor="middle" class="map-label" style="font-size:0.48rem">IRONHOLLOW</text>
+            <ellipse cx="320" cy="340" rx="30" ry="13" fill="rgba(224,92,42,0.14)" stroke="rgba(224,92,42,0.4)" stroke-width="1"/>
+            <text x="320" y="344" text-anchor="middle" class="map-label" style="font-size:0.45rem">EMBERVEIL</text>
+            <ellipse cx="100" cy="335" rx="26" ry="12" fill="rgba(58,111,191,0.14)" stroke="rgba(58,111,191,0.35)" stroke-width="1"/>
+            <text x="100" y="339" text-anchor="middle" class="map-label" style="font-size:0.44rem">TIDEWRACK</text>
+            <!-- Connectors -->
+            <line x1="210" y1="102" x2="120" y2="188" stroke="rgba(201,168,76,0.18)" stroke-width="0.8" stroke-dasharray="5,4"/>
+            <line x1="210" y1="102" x2="306" y2="163" stroke="rgba(201,168,76,0.18)" stroke-width="0.8" stroke-dasharray="5,4"/>
+            <line x1="122" y1="210" x2="165" y2="284" stroke="rgba(143,168,200,0.15)" stroke-width="0.8" stroke-dasharray="5,4"/>
+            <line x1="308" y1="186" x2="258" y2="282" stroke="rgba(143,168,200,0.15)" stroke-width="0.8" stroke-dasharray="5,4"/>
+            <line x1="210" y1="318" x2="292" y2="332" stroke="rgba(201,168,76,0.12)" stroke-width="0.8" stroke-dasharray="5,4"/>
+            <line x1="210" y1="318" x2="126" y2="330" stroke="rgba(201,168,76,0.12)" stroke-width="0.8" stroke-dasharray="5,4"/>
+            <!-- Glow dots -->
+            <circle cx="210" cy="80" r="5" fill="rgba(201,168,76,0.9)" filter="url(#gl)"/>
+            <circle cx="80" cy="200" r="4.5" fill="rgba(58,111,191,0.9)" filter="url(#gl)"/>
+            <circle cx="340" cy="175" r="4.5" fill="rgba(123,79,201,0.9)" filter="url(#gl)"/>
+          </svg>
+          <!-- Pulse markers -->
+          <div class="pulse-ring" style="top:19%;left:48%"></div>
+          <div class="pulse-ring" style="top:47%;left:18%;width:10px;height:10px" ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div style="max-width:800px;margin:0 auto 80px">
+      <span class="section-eye reveal">Chronicle</span>
+      <h2 class="section-heading reveal">A History Written <em>in the Sky</em></h2>
+      <div class="divider"></div>
+      <div class="timeline">
+        <div class="tl-item reveal">
+          <p class="tl-year">Year 0 — The Sundering</p>
+          <h3>The World Breaks Apart</h3>
+          <p>Karath-al-Duun shatters. Seven hundred thousand perish in the first day. Then, impossibly, the falling earth stops falling. A new world is born in the sky.</p>
+        </div>
+        <div class="tl-item reveal">
+          <p class="tl-year">Year 340 — The First Bridge</p>
+          <h3>Weaver Odalys Connects Two Worlds</h3>
+          <p>Legendary Weaver Odalys spins the first permanent Aetheric bridge between what would become Solanthis and the Drift Isles, enabling the first cross-island trade.</p>
+        </div>
+        <div class="tl-item reveal">
+          <p class="tl-year">Year 1,200 — The Cloud Wars</p>
+          <h3>A Century of Aerial Conflict</h3>
+          <p>Competition for rich trade winds erupts into full-scale war. Sky-galleons clash above the cloudline. Three great islands are partially destroyed and temporarily abandoned.</p>
+        </div>
+        <div class="tl-item reveal">
+          <p class="tl-year">Year 2,800 — The Sky-Accord</p>
+          <h3>Peace Among the Clouds</h3>
+          <p>After the Battle of the Spire, the seven island-lords sign the Sky-Accord and establish the Council of Winds — still the governing body of Aethoria today.</p>
+        </div>
+        <div class="tl-item reveal">
+          <p class="tl-year">Year 5,400 — The Great Migration</p>
+          <h3>New Islands Found Beyond the Veil</h3>
+          <p>Explorers breach the Eternal Cloudwall and discover forty new habitable islands beyond the known realm. The Age of Expansion transforms Æthorian civilization.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quote -->
+    <div class="glass reveal" style="padding:48px;text-align:center;margin-bottom:80px;border:1px solid var(--border)">
+      <div style="font-size:2rem;color:var(--gold);margin-bottom:16px;opacity:0.4">"</div>
+      <p style="font-family:'Lora',serif;font-style:italic;font-size:1.25rem;color:var(--parchment);max-width:600px;margin:0 auto 20px">
+        We did not survive the Sundering by holding onto the earth. We survived it by learning to love the sky.
+      </p>
+      <p style="font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.2em;color:var(--gold)">
+        — High Weaver Thessaly Orvaine
+      </p>
+    </div>
+
+    <div style="text-align:center;margin-bottom:60px">
+      <button class="btn btn-gold btn-arrow" onclick="goTo('features')">Explore the Realms</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FEATURES ═══════ -->
+<section class="page" id="features">
+  <div class="container">
+    <div class="features-header">
+      <span class="section-eye reveal">Detailed Guide</span>
+      <h2 class="section-heading reveal">The <em>Seven Realms</em></h2>
+      <div class="divider center"></div>
+      <p class="reveal">Each island-realm is a civilization unto itself, shaped by altitude, climate, and the unique quality of Aether that flows through its living stone.</p>
+    </div>
+
+    <div class="realms-grid">
+      <div class="realm-card glass gold-theme reveal">
+        <div class="realm-card-glow"></div>
+        <div class="realm-badge badge-gold">Capital Isle</div>
+        <h3>Solanthis</h3>
+        <p>The Sun Crown floats at the highest altitude — so high its citizens can reach out and touch clouds beneath their feet. Governed by Scholar-Lords, Solanthis houses the Grand Archive and the Weaver's Academy. All soaring white spires and golden bridges, polished to mirror the dawn light. The seat of the Council of Winds and the cultural heart of all Aethoria.</p>
+        <div class="realm-stats-row">
+          <div class="rs"><span class="rs-val">12M</span><span class="rs-lbl">Population</span></div>
+          <div class="rs"><span class="rs-val">4,200m</span><span class="rs-lbl">Altitude</span></div>
+          <div class="rs"><span class="rs-val">Solaris</span><span class="rs-lbl">Aether</span></div>
+        </div>
+      </div>
+
+      <div class="realm-card glass azure-theme reveal">
+        <div class="realm-card-glow"></div>
+        <div class="realm-badge badge-azure">Fortress Isle</div>
+        <h3>Drakmoor</h3>
+        <p>Perpetually cloaked in thundercloud, Drakmoor is the military heart of Aethoria. Its people are born soldiers, hardened by the permanent storm that lashes their black-stone island. The Storm-Chosen are more common here than anywhere else — one in twelve citizens carries the lightning gift. Its fleet of war-galleons is unmatched across all the sky-realms.</p>
+        <div class="realm-stats-row">
+          <div class="rs"><span class="rs-val">8.5M</span><span class="rs-lbl">Population</span></div>
+          <div class="rs"><span class="rs-val">2,800m</span><span class="rs-lbl">Altitude</span></div>
+          <div class="rs"><span class="rs-val">Tempest</span><span class="rs-lbl">Aether</span></div>
+        </div>
+      </div>
+
+      <div class="realm-card glass violet-theme reveal">
+        <div class="realm-card-glow"></div>
+        <div class="realm-badge badge-violet">Merchant Isle</div>
+        <h3>Vaelstrom</h3>
+        <p>The richest of all islands, Vaelstrom is positioned at the crossroads of three major wind-routes. Every trade caravan passes through its docks. Its Merchant Guilds are the true power, bankrolling wars for both sides. The island rotates slowly on its own axis — a natural phenomenon its people consider a divine blessing from the Sky-Above-Sky.</p>
+        <div class="realm-stats-row">
+          <div class="rs"><span class="rs-val">9.2M</span><span class="rs-lbl">Population</span></div>
+          <div class="rs"><span class="rs-val">3,100m</span><span class="rs-lbl">Altitude</span></div>
+          <div class="rs"><span class="rs-val">Zephyra</span><span class="rs-lbl">Aether</span></div>
+        </div>
+      </div>
+
+      <div class="realm-card glass ember-theme reveal">
+        <div class="realm-card-glow"></div>
+        <div class="realm-badge badge-ember">Deep Isle</div>
+        <h3>Emberveil</h3>
+        <p>The lowest of the great islands, Emberveil dips so close to the World Mist that its underside is permanently warm. Volcanic vents heat the island, and its people have built an industrial civilization around that heat. Their forges produce the finest sky-steel in the known realm. The Emberveil hammer-guilds are the wealthiest craftspeople in all of Aethoria.</p>
+        <div class="realm-stats-row">
+          <div class="rs"><span class="rs-val">5.1M</span><span class="rs-val">Population</span></div>
+          <div class="rs"><span class="rs-val">800m</span><span class="rs-lbl">Altitude</span></div>
+          <div class="rs"><span class="rs-val">Ignaur</span><span class="rs-lbl">Aether</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat bars -->
+    <div class="bars-section reveal" style="margin-bottom:40px">
+      <h3 class="bars-title">✦ Realm Power Index ✦</h3>
+      <div class="bar-row">
+        <div class="bar-label"><span>Solanthis — Magical Prowess</span><span>95%</span></div>
+        <div class="bar-track"><div class="bar-fill gold" data-width="95"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Drakmoor — Military Strength</span><span>92%</span></div>
+        <div class="bar-track"><div class="bar-fill azure" data-width="92"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Vaelstrom — Economic Power</span><span>88%</span></div>
+        <div class="bar-track"><div class="bar-fill violet" data-width="88"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Emberveil — Industrial Output</span><span>80%</span></div>
+        <div class="bar-track"><div class="bar-fill ember" data-width="80"></div></div>
+      </div>
+    </div>
+
+    <!-- Magic elements -->
+    <div style="background:var(--glass);border:1px solid var(--border);padding:52px;margin-bottom:40px" class="reveal">
+      <h3 style="font-family:'Cinzel Decorative',serif;font-size:1.4rem;color:var(--gold);text-align:center;margin-bottom:12px">✦ The Six Elements of Aethermancy ✦</h3>
+      <p style="color:var(--silver);text-align:center;max-width:580px;margin:0 auto 40px;font-size:0.95rem">
+        Every Weaver possesses a primary element determined at birth. A secondary emerges during training. 
+        No one has ever mastered all six — though the Primarch legends say it is possible.
+      </p>
+      <div class="magic-grid">
+        <div class="magic-pill" onclick="openLightbox('Solaris — Light & Heat','Solaris Weavers are the most revered in Æthorian society. They can project beams of focused sunlight capable of igniting sails at two miles distance, create spheres of warm golden light that never flicker, and purify Aether crystals to extend their power. Solaris is the element of the Grand Archive\'s Illuminators — the scholar-priests who maintain the magical lights that have never gone dark in three thousand years.')">
+          <span class="magic-pill-icon">☀️</span>
+          <div><span class="magic-pill-name">Solaris</span><span class="magic-pill-sub">Light & Heat</span></div>
+        </div>
+        <div class="magic-pill" onclick="openLightbox('Tempest — Storm & Force','Tempest Weavers are the warriors of Aethoria. They command lightning, conjure gale-force winds, and can redirect the trajectory of a falling island in extremis. Drakmoor\'s Storm-Chosen — those born during lightning strikes — almost universally manifest Tempest as a primary element, lending the fortress-isle its fearsome military reputation. A fully-realized Tempest Weaver can down a war-galleon with a single sustained strike.')">
+          <span class="magic-pill-icon">⚡</span>
+          <div><span class="magic-pill-name">Tempest</span><span class="magic-pill-sub">Storm & Force</span></div>
+        </div>
+        <div class="magic-pill" onclick="openLightbox('Luneth — Shadow & Void','Luneth Weavers work in the spaces between things — shadow, silence, and the vast emptiness between islands. They are the spies, the scouts, and the keepers of secrets. A Luneth Weaver can step into shadow and emerge from another shadow miles away, muffle all sound in a radius, or cloak an entire sky-galleon from sight for hours. They are regarded with a mixture of deep respect and deep unease by ordinary Æthorians.')">
+          <span class="magic-pill-icon">🌙</span>
+          <div><span class="magic-pill-name">Luneth</span><span class="magic-pill-sub">Shadow & Void</span></div>
+        </div>
+        <div class="magic-pill" onclick="openLightbox('Zephyra — Wind & Motion','Zephyra Weavers are the pilots, the navigators, and the wind-callers of Aethoria. They read the great weather systems that flow between islands the way ordinary people read text, and can nudge, redirect, or amplify wind currents to guide vessels across the sky. The famous Wind-Trains — enchanted carriages suspended on Aetheric rails — were invented by a Zephyra Weaver named Constance Aderly in the Year 4,200, and remain the primary means of inter-island mass transit today.')">
+          <span class="magic-pill-icon">💨</span>
+          <div><span class="magic-pill-name">Zephyra</span><span class="magic-pill-sub">Wind & Motion</span></div>
+        </div>
+        <div class="magic-pill" onclick="openLightbox('Crystis — Ice & Stasis','Crystis Weavers can pause time within small volumes of space — a power that makes them invaluable to Æthorian medicine, food preservation, and battlefield medicine. They can encase objects or people in perfect ice that preserves everything exactly as it is, slow the progress of injuries, or construct fortifications of ice-hard Aether crystal that can withstand cannon fire. The highest expression of Crystis, rarely achieved, is the ability to reach back and briefly freeze a moment in the past.')">
+          <span class="magic-pill-icon">❄️</span>
+          <div><span class="magic-pill-name">Crystis</span><span class="magic-pill-sub">Ice & Stasis</span></div>
+        </div>
+        <div class="magic-pill" onclick="openLightbox('Ignaur — Fire & Transformation','Ignaur Weavers are the forge-masters, the alchemists, and the healers of last resort. They can transform raw matter from one substance to another — a power that makes their presence invaluable to the Emberveil hammer-guilds. A skilled Ignaur Weaver working alongside a master blacksmith can transmute common ore into sky-steel in a fraction of the time, with a fraction of the fuel. At the highest level, Ignaur can transform living tissue — the basis of all Æthorian regenerative medicine.')">
+          <span class="magic-pill-icon">🔥</span>
+          <div><span class="magic-pill-name">Ignaur</span><span class="magic-pill-sub">Fire & Transformation</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-bottom:60px">
+      <button class="btn btn-gold btn-arrow" onclick="goTo('gallery')">View the Gallery</button>
+      <span style="margin:0 12px"></span>
+      <button class="btn btn-ghost" onclick="goTo('home')">Back to Home</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ GALLERY ═══════ -->
+<section class="page" id="gallery">
+  <div class="container">
+    <div class="gallery-header">
+      <span class="section-eye reveal">Visual Archive</span>
+      <h2 class="section-heading reveal">Scenes from <em>Aethoria</em></h2>
+      <div class="divider center"></div>
+      <p class="reveal">Paintings, maps, and visual records preserved in the Grand Archive of Solanthis — two thousand years of sky-born history rendered in light and shadow.</p>
+    </div>
+
+    <div class="filter-bar reveal">
+      <button class="f-btn active" onclick="filterGallery(this,'all')">All</button>
+      <button class="f-btn" onclick="filterGallery(this,'landscape')">Landscapes</button>
+      <button class="f-btn" onclick="filterGallery(this,'city')">Cities</button>
+      <button class="f-btn" onclick="filterGallery(this,'creature')">Creatures</button>
+      <button class="f-btn" onclick="filterGallery(this,'event')">Events</button>
+    </div>
+
+    <div class="masonry">
+
+      <div class="gi reveal" data-cat="landscape"
+        onclick="openLightbox('Solanthis at Moonrise','The Sun Crown glows with warm gold even under the moon\'s silver light. This painting, created by the artist-weaver Mirelys Vael in the Year 7,840, captures the moment when Solanthis\'s thousand lanterns ignite at dusk — a ritual maintained for three thousand years without interruption. The lower spires catch the last rays of sunlight while the upper districts are already bathed in moonlight, creating the famous two-tone sky that gives this piece its name.\n\nThe city\'s population of twelve million creates a warmth visible from neighboring islands on clear nights.')">
+        <div class="gi-scene" style="background:linear-gradient(180deg,#04050f 0%,#0d1130 35%,#1a2055 65%,#0f1840 100%)">
+          <svg viewBox="0 0 300 480" width="100%" height="100%">
+            <defs><filter id="g1"><feGaussianBlur stdDeviation="4"/></filter><filter id="g2"><feGaussianBlur stdDeviation="2"/></filter></defs>
+            <circle cx="45" cy="38" r="1.2" fill="white" opacity="0.8"/>
+            <circle cx="110" cy="18" r="1" fill="white" opacity="0.6"/>
+            <circle cx="195" cy="52" r="1.5" fill="white" opacity="0.7"/>
+            <circle cx="258" cy="28" r="1" fill="white" opacity="0.5"/>
+            <circle cx="28" cy="95" r="0.8" fill="white" opacity="0.7"/>
+            <circle cx="168" cy="12" r="1.2" fill="white" opacity="0.8"/>
+            <circle cx="232" cy="72" r="0.9" fill="white" opacity="0.6"/>
+            <circle cx="80" cy="60" r="1" fill="white" opacity="0.5"/>
+            <circle cx="142" cy="45" r="0.8" fill="white" opacity="0.7"/>
+            <circle cx="270" cy="55" r="1.1" fill="white" opacity="0.6"/>
+            <!-- Moon -->
+            <circle cx="238" cy="70" r="30" fill="rgba(201,168,76,0.12)" stroke="rgba(201,168,76,0.35)" stroke-width="1" filter="url(#g1)"/>
+            <circle cx="252" cy="60" r="22" fill="#070915"/>
+            <!-- Cloud haze -->
+            <ellipse cx="150" cy="190" rx="130" ry="20" fill="rgba(143,168,200,0.06)"/>
+            <ellipse cx="80" cy="215" rx="75" ry="14" fill="rgba(143,168,200,0.04)"/>
+            <!-- Main island -->
+            <ellipse cx="150" cy="335" rx="105" ry="26" fill="rgba(201,168,76,0.18)" stroke="rgba(201,168,76,0.4)" stroke-width="1"/>
+            <rect x="75" y="292" width="150" height="45" rx="4" fill="rgba(14,18,42,0.95)"/>
+            <!-- Spires -->
+            <polygon points="122,292 127,228 132,292" fill="rgba(201,168,76,0.45)"/>
+            <polygon points="140,292 145,205 150,292" fill="rgba(201,168,76,0.7)"/>
+            <polygon points="158,292 163,222 168,292" fill="rgba(201,168,76,0.5)"/>
+            <polygon points="175,292 178,248 181,292" fill="rgba(201,168,76,0.35)"/>
+            <!-- Glow tips -->
+            <circle cx="145" cy="207" r="6" fill="rgba(201,168,76,0.95)" filter="url(#g2)"/>
+            <circle cx="127" cy="230" r="4" fill="rgba(201,168,76,0.8)" filter="url(#g2)"/>
+            <circle cx="163" cy="224" r="4.5" fill="rgba(201,168,76,0.75)" filter="url(#g2)"/>
+            <!-- Window lights -->
+            <rect x="88" y="310" width="5" height="4" fill="rgba(201,168,76,0.8)" rx="1"/>
+            <rect x="100" y="318" width="4" height="3" fill="rgba(201,168,76,0.6)" rx="1"/>
+            <rect x="112" y="308" width="5" height="4" fill="rgba(201,168,76,0.7)" rx="1"/>
+            <rect x="185" y="312" width="4" height="4" fill="rgba(201,168,76,0.65)" rx="1"/>
+            <rect x="198" y="306" width="5" height="3" fill="rgba(201,168,76,0.55)" rx="1"/>
+            <!-- Floating debris -->
+            <ellipse cx="70" cy="420" rx="40" ry="11" fill="rgba(14,18,42,0.8)" stroke="rgba(201,168,76,0.18)" stroke-width="0.8"/>
+            <ellipse cx="230" cy="440" rx="28" ry="9" fill="rgba(14,18,42,0.8)" stroke="rgba(201,168,76,0.14)" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <div class="gi-overlay">
+          <span class="gi-tag">Landscape · Capital</span>
+          <h4>Solanthis at Moonrise</h4>
+          <p>The Sun Crown glows gold under the moon's silver light</p>
+        </div>
+      </div>
+
+      <div class="gi reveal" data-cat="landscape"
+        onclick="openLightbox('The Verdant Drift','An uninhabited forest-island discovered by the explorer Captain Oras Denn in the Year 6,200 during the Second Age of Expansion. The Verdant Drift drifts on a slow circular path covering approximately 300 leagues over the course of 40 years, passing through six different climate zones. Its canopy hosts over 200 species of luminescent flora found nowhere else in Aethoria, including the famous Sky-Lily whose pollen, when harvested at dawn, serves as the base ingredient for Aetheric healing compounds.')">
+        <div class="gi-scene" style="background:linear-gradient(180deg,#040c08 0%,#091a10 45%,#0d2618 100%)">
+          <svg viewBox="0 0 300 230" width="100%" height="100%">
+            <circle cx="55" cy="95" r="52" fill="rgba(12,40,22,0.95)" stroke="rgba(28,75,38,0.4)" stroke-width="1"/>
+            <circle cx="150" cy="75" r="68" fill="rgba(9,32,18,0.97)" stroke="rgba(22,65,35,0.4)" stroke-width="1"/>
+            <circle cx="245" cy="105" r="48" fill="rgba(11,38,20,0.95)" stroke="rgba(26,72,36,0.4)" stroke-width="1"/>
+            <!-- Glow leaves -->
+            <circle cx="88" cy="64" r="5" fill="rgba(90,200,115,0.4)" filter="url(#g2)"/>
+            <circle cx="158" cy="45" r="6" fill="rgba(110,220,135,0.35)" filter="url(#g2)"/>
+            <circle cx="205" cy="85" r="4" fill="rgba(80,185,105,0.38)" filter="url(#g2)"/>
+            <circle cx="128" cy="98" r="7" fill="rgba(75,180,100,0.28)" filter="url(#g2)"/>
+            <circle cx="35" cy="80" r="4" fill="rgba(95,195,120,0.3)" filter="url(#g2)"/>
+            <circle cx="268" cy="75" r="5" fill="rgba(85,190,110,0.32)" filter="url(#g2)"/>
+            <!-- Island base -->
+            <ellipse cx="150" cy="192" rx="135" ry="22" fill="rgba(16,46,26,0.85)" stroke="rgba(201,168,76,0.2)" stroke-width="0.8"/>
+            <!-- Mist -->
+            <ellipse cx="150" cy="218" rx="145" ry="18" fill="rgba(143,168,200,0.05)"/>
+            <!-- Hanging vines -->
+            <line x1="100" y1="142" x2="94" y2="188" stroke="rgba(55,115,65,0.5)" stroke-width="0.8"/>
+            <line x1="155" y1="143" x2="148" y2="190" stroke="rgba(55,115,65,0.4)" stroke-width="0.8"/>
+            <line x1="200" y1="150" x2="207" y2="190" stroke="rgba(55,115,65,0.45)" stroke-width="0.8"/>
+            <line x1="60" y1="140" x2="52" y2="185" stroke="rgba(55,115,65,0.35)" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <div class="gi-overlay">
+          <span class="gi-tag">Landscape · Uninhabited</span>
+          <h4>The Verdant Drift</h4>
+          <p>A forest-island rich with luminescent flora found nowhere else</p>
+        </div>
+      </div>
+
+      <div class="gi reveal" data-cat="city"
+        onclick="openLightbox('Vaelstrom After Dark','The merchant city that never sleeps — a thousand windows glow through every night of the year. Vaelstrom\'s famous slowly-rotating platform means that at any point in the city\'s 40-hour rotation, a different face is catching the setting sun while another is already deep in night. This creates a perpetual sunset-and-dawn cycle that the city\'s traders use to their advantage: the markets on the sunset-side are always beginning their evening trade while those on the dawn-side are completing morning deals. The city conducts more commerce in a single day than most islands do in a year.')">
+        <div class="gi-scene" style="background:linear-gradient(180deg,#06050f 0%,#12102a 50%,#1e1540 100%)">
+          <svg viewBox="0 0 300 230" width="100%" height="100%">
+            <circle cx="30" cy="22" r="1" fill="white" opacity="0.7"/>
+            <circle cx="78" cy="10" r="0.8" fill="white" opacity="0.5"/>
+            <circle cx="198" cy="25" r="1.2" fill="white" opacity="0.8"/>
+            <circle cx="268" cy="14" r="0.9" fill="white" opacity="0.6"/>
+            <circle cx="140" cy="8" r="1" fill="white" opacity="0.7"/>
+            <!-- Buildings -->
+            <rect x="18" y="138" width="18" height="80" fill="rgba(28,20,58,0.95)" stroke="rgba(123,79,201,0.3)" stroke-width="0.8"/>
+            <rect x="42" y="110" width="22" height="108" fill="rgba(32,24,62,0.95)" stroke="rgba(123,79,201,0.3)" stroke-width="0.8"/>
+            <rect x="72" y="88" width="28" height="130" fill="rgba(24,14,54,0.97)" stroke="rgba(123,79,201,0.4)" stroke-width="0.8"/>
+            <rect x="108" y="68" width="24" height="150" fill="rgba(28,16,58,0.97)" stroke="rgba(123,79,201,0.38)" stroke-width="0.8"/>
+            <rect x="140" y="48" width="30" height="170" fill="rgba(18,10,48,0.98)" stroke="rgba(123,79,201,0.5)" stroke-width="1"/>
+            <rect x="178" y="78" width="22" height="140" fill="rgba(26,14,56,0.97)" stroke="rgba(123,79,201,0.32)" stroke-width="0.8"/>
+            <rect x="208" y="98" width="20" height="120" fill="rgba(30,18,60,0.95)" stroke="rgba(123,79,201,0.3)" stroke-width="0.8"/>
+            <rect x="238" y="118" width="25" height="100" fill="rgba(28,16,56,0.95)" stroke="rgba(123,79,201,0.28)" stroke-width="0.8"/>
+            <rect x="270" y="132" width="18" height="86" fill="rgba(26,14,54,0.95)" stroke="rgba(123,79,201,0.25)" stroke-width="0.8"/>
+            <!-- Window glows -->
+            <rect x="78" y="100" width="4" height="3" fill="rgba(201,168,76,0.75)" rx="0.5"/>
+            <rect x="86" y="114" width="4" height="3" fill="rgba(201,168,76,0.55)" rx="0.5"/>
+            <rect x="112" y="84" width="4" height="3" fill="rgba(201,168,76,0.65)" rx="0.5"/>
+            <rect x="120" y="100" width="4" height="3" fill="rgba(201,168,76,0.45)" rx="0.5"/>
+            <rect x="146" y="68" width="5" height="4" fill="rgba(201,168,76,0.85)" rx="0.5"/>
+            <rect x="155" y="88" width="5" height="4" fill="rgba(201,168,76,0.5)" rx="0.5"/>
+            <rect x="148" y="110" width="5" height="3" fill="rgba(201,168,76,0.6)" rx="0.5"/>
+            <rect x="182" y="98" width="4" height="3" fill="rgba(201,168,76,0.55)" rx="0.5"/>
+            <rect x="212" y="116" width="4" height="3" fill="rgba(201,168,76,0.45)" rx="0.5"/>
+            <!-- Base -->
+            <ellipse cx="150" cy="222" rx="148" ry="18" fill="rgba(18,13,44,0.97)" stroke="rgba(123,79,201,0.2)" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <div class="gi-overlay">
+          <span class="gi-tag">City · Night</span>
+          <h4>Vaelstrom After Dark</h4>
+          <p>The merchant city never sleeps — a thousand windows glow</p>
+        </div>
+      </div>
+
+      <div class="gi reveal" data-cat="creature"
+        onclick="openLightbox('Sky-Whale Migration','The great cloud-beasts travel the wind-roads each year at the turning of the Drift Season. Sky-Whales are the largest living creatures in Aethoria — the largest recorded individual, nicknamed the Grand Matriarch, measured 340 meters from nose to tail-fin. They travel in pods of 8–40 individuals, following Aetheric currents invisible to all but the most sensitive Zephyra Weavers. Drift-Riders — the nomadic sky-culture who have bonded with individual sky-whales across generations — guide the pods along safe routes, steering them away from inhabited islands and storm corridors.')">
+        <div class="gi-scene" style="background:linear-gradient(180deg,#020408 0%,#060f20 40%,#0a1830 100%)">
+          <svg viewBox="0 0 600 230" width="100%" height="100%">
+            <circle cx="48" cy="28" r="1.2" fill="white" opacity="0.7"/>
+            <circle cx="148" cy="14" r="0.9" fill="white" opacity="0.6"/>
+            <circle cx="298" cy="22" r="1.5" fill="white" opacity="0.5"/>
+            <circle cx="448" cy="10" r="1" fill="white" opacity="0.8"/>
+            <circle cx="548" cy="38" r="0.8" fill="white" opacity="0.6"/>
+            <circle cx="380" cy="30" r="1" fill="white" opacity="0.5"/>
+            <circle cx="220" cy="8" r="0.8" fill="white" opacity="0.7"/>
+            <!-- Whale 1 -->
+            <ellipse cx="175" cy="78" rx="62" ry="21" fill="rgba(58,111,191,0.22)" stroke="rgba(100,150,220,0.4)" stroke-width="1"/>
+            <ellipse cx="195" cy="76" rx="42" ry="13" fill="rgba(58,111,191,0.28)"/>
+            <path d="M237 80 Q268 58 248 75" stroke="rgba(100,150,220,0.4)" fill="rgba(58,111,191,0.15)" stroke-width="1.5"/>
+            <circle cx="148" cy="73" r="3.5" fill="rgba(100,150,220,0.6)"/>
+            <path d="M148 90 Q140 105 160 95" stroke="rgba(80,130,200,0.3)" fill="rgba(58,111,191,0.1)" stroke-width="1.2"/>
+            <!-- Whale 2 (large) -->
+            <ellipse cx="420" cy="58" rx="85" ry="26" fill="rgba(58,111,191,0.18)" stroke="rgba(100,150,220,0.35)" stroke-width="1"/>
+            <ellipse cx="445" cy="56" rx="58" ry="16" fill="rgba(58,111,191,0.23)"/>
+            <path d="M505 60 Q542 38 518 56" stroke="rgba(100,150,220,0.35)" fill="rgba(58,111,191,0.12)" stroke-width="1.5"/>
+            <circle cx="340" cy="53" r="4" fill="rgba(100,150,220,0.65)"/>
+            <path d="M340 74 Q328 92 352 82" stroke="rgba(80,130,200,0.28)" fill="rgba(58,111,191,0.1)" stroke-width="1.2"/>
+            <!-- Cloud mist -->
+            <ellipse cx="300" cy="180" rx="312" ry="36" fill="rgba(143,168,200,0.07)"/>
+            <ellipse cx="148" cy="195" rx="182" ry="25" fill="rgba(143,168,200,0.05)"/>
+            <!-- Rider cables -->
+            <line x1="118" y1="83" x2="78" y2="158" stroke="rgba(201,168,76,0.2)" stroke-width="0.8"/>
+            <line x1="358" y1="65" x2="310" y2="148" stroke="rgba(201,168,76,0.15)" stroke-width="0.8"/>
+            <!-- Small whale far bg -->
+            <ellipse cx="300" cy="130" rx="30" ry="9" fill="rgba(58,111,191,0.1)" stroke="rgba(100,150,220,0.2)" stroke-width="0.6"/>
+          </svg>
+        </div>
+        <div class="gi-overlay">
+          <span class="gi-tag">Creature · Seasonal</span>
+          <h4>Sky-Whale Migration</h4>
+          <p>The great cloud-beasts travel the wind-roads at Drift Season</p>
+        </div>
+      </div>
+
+      <div class="gi reveal" data-cat="city"
+        onclick="openLightbox('The Emberveil Forges','Sky-steel is tempered in volcano-heat — the finest metal in the known world. The Emberveil forges have operated continuously for over six thousand years, passing the mastery of sky-steel from generation to generation within the great hammer-guilds. A piece of Emberveil sky-steel is identified by its characteristic blue-gray sheen and the faint Aetheric luminescence that runs along its grain — evidence of the Ignaur Weavers whose work is interwoven with every stage of the forging process. A sky-steel blade will never rust, never shatter, and will hold an edge for centuries.')">
+        <div class="gi-scene" style="background:linear-gradient(180deg,#0c0402 0%,#220c04 50%,#1a0800 100%)">
+          <svg viewBox="0 0 300 230" width="100%" height="100%">
+            <defs>
+              <radialGradient id="lava" cx="50%" cy="100%" r="70%">
+                <stop offset="0%" stop-color="rgba(224,92,42,0.45)"/>
+                <stop offset="50%" stop-color="rgba(180,40,10,0.18)"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect x="0" y="0" width="300" height="230" fill="url(#lava)"/>
+            <!-- Forge buildings -->
+            <rect x="55" y="118" width="38" height="100" fill="rgba(35,12,4,0.97)" stroke="rgba(224,92,42,0.35)" stroke-width="1"/>
+            <rect x="100" y="98" width="52" height="120" fill="rgba(30,8,2,0.97)" stroke="rgba(224,92,42,0.4)" stroke-width="1"/>
+            <rect x="162" y="128" width="34" height="90" fill="rgba(36,10,3,0.97)" stroke="rgba(224,92,42,0.3)" stroke-width="1"/>
+            <rect x="205" y="106" width="44" height="112" fill="rgba(33,8,2,0.97)" stroke="rgba(224,92,42,0.35)" stroke-width="1"/>
+            <!-- Chimneys -->
+            <rect x="110" y="80" width="14" height="20" fill="rgba(28,6,2,0.95)" stroke="rgba(224,92,42,0.3)" stroke-width="0.8"/>
+            <rect x="216" y="88" width="14" height="20" fill="rgba(28,6,2,0.95)" stroke="rgba(224,92,42,0.28)" stroke-width="0.8"/>
+            <!-- Glow emitters -->
+            <ellipse cx="126" cy="98" rx="22" ry="9" fill="rgba(224,92,42,0.55)" filter="url(#g1)"/>
+            <ellipse cx="223" cy="106" rx="16" ry="7" fill="rgba(200,70,20,0.45)" filter="url(#g1)"/>
+            <!-- Sparks -->
+            <circle cx="88" cy="76" r="1.8" fill="rgba(230,150,60,0.9)"/>
+            <circle cx="148" cy="55" r="2.2" fill="rgba(224,120,40,0.85)"/>
+            <circle cx="192" cy="80" r="1.6" fill="rgba(235,155,70,0.8)"/>
+            <circle cx="258" cy="66" r="1.9" fill="rgba(220,110,35,0.88)"/>
+            <circle cx="110" cy="64" r="1.4" fill="rgba(240,160,75,0.75)"/>
+            <circle cx="234" cy="76" r="1.7" fill="rgba(225,125,45,0.82)"/>
+            <!-- Island -->
+            <ellipse cx="150" cy="222" rx="132" ry="18" fill="rgba(26,6,2,0.97)" stroke="rgba(224,92,42,0.22)" stroke-width="0.8"/>
+            <line x1="78" y1="216" x2="120" y2="224" stroke="rgba(224,92,42,0.5)" stroke-width="1.5"/>
+            <line x1="172" y1="219" x2="214" y2="226" stroke="rgba(224,92,42,0.4)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="gi-overlay">
+          <span class="gi-tag">City · Industrial</span>
+          <h4>The Emberveil Forges</h4>
+          <p>Sky-steel tempered in volcano-heat — finest metal in the realm</p>
+        </div>
+      </div>
+
+      <div class="gi reveal" data-cat="event"
+        onclick="openLightbox('The Ruins of Karath-al-Duun','Ancient relics of the pre-Sundering world, preserved in the void between islands. Ten thousand years of exposure to raw Aether has transformed the ruins of the old world into something almost unrecognizable. The stone has partially crystallized, taking on an eerie blue-violet luminescence that pulses faintly, as if the old world still breathes. Archaeological expeditions have recovered thousands of artifacts from these ruins — tools, texts, and objects whose purpose remains unknown. The most disturbing find: evidence that some pre-Sundering inhabitants survived for decades after the catastrophe, maintaining communities in the ruins before the last of them disappeared.')">
+        <div class="gi-scene" style="background:linear-gradient(180deg,#06070e 0%,#10122a 50%,#0c0f20 100%)">
+          <svg viewBox="0 0 300 480" width="100%" height="100%">
+            <defs>
+              <radialGradient id="rmist" cx="50%" cy="55%" r="55%">
+                <stop offset="0%" stop-color="rgba(80,90,160,0.18)"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect x="0" y="0" width="300" height="480" fill="url(#rmist)"/>
+            <!-- Broken columns -->
+            <rect x="38" y="118" width="28" height="278" fill="rgba(28,32,62,0.92)" stroke="rgba(201,168,76,0.18)" stroke-width="0.8"/>
+            <ellipse cx="52" cy="118" rx="18" ry="8" fill="rgba(38,42,72,0.92)"/>
+            <rect x="52" y="42" width="24" height="88" fill="rgba(26,30,60,0.88)" stroke="rgba(201,168,76,0.12)" stroke-width="0.8"/>
+            <rect x="128" y="198" width="30" height="198" fill="rgba(26,30,60,0.92)" stroke="rgba(201,168,76,0.16)" stroke-width="0.8"/>
+            <ellipse cx="143" cy="198" rx="20" ry="9" fill="rgba(36,40,70,0.92)"/>
+            <rect x="218" y="98" width="26" height="300" fill="rgba(30,34,64,0.92)" stroke="rgba(201,168,76,0.18)" stroke-width="0.8"/>
+            <ellipse cx="231" cy="98" rx="17" ry="7" fill="rgba(38,42,72,0.92)"/>
+            <!-- Rune glows -->
+            <text x="52" y="248" text-anchor="middle" fill="rgba(201,168,76,0.32)" font-size="18" font-family="serif">⬡</text>
+            <text x="231" y="198" text-anchor="middle" fill="rgba(123,79,201,0.4)" font-size="14" font-family="serif">✦</text>
+            <text x="143" y="320" text-anchor="middle" fill="rgba(58,111,191,0.3)" font-size="12" font-family="serif">◈</text>
+            <!-- Crystal growth -->
+            <polygon points="180,280 186,248 192,280" fill="rgba(123,79,201,0.25)" stroke="rgba(123,79,201,0.4)" stroke-width="0.8"/>
+            <polygon points="85,350 89,328 93,350" fill="rgba(58,111,191,0.2)" stroke="rgba(58,111,191,0.35)" stroke-width="0.8"/>
+            <!-- Debris -->
+            <rect x="88" y="298" width="22" height="8" fill="rgba(28,32,60,0.7)" transform="rotate(-14,99,302)"/>
+            <rect x="182" y="178" width="15" height="6" fill="rgba(26,30,58,0.6)" transform="rotate(9,190,181)"/>
+            <!-- Ground -->
+            <ellipse cx="150" cy="432" rx="132" ry="26" fill="rgba(16,18,40,0.96)" stroke="rgba(201,168,76,0.1)" stroke-width="0.8"/>
+            <line x1="98" y1="426" x2="128" y2="436" stroke="rgba(201,168,76,0.18)" stroke-width="0.8"/>
+            <line x1="168" y1="428" x2="196" y2="438" stroke="rgba(201,168,76,0.14)" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <div class="gi-overlay">
+          <span class="gi-tag">Event · Historical</span>
+          <h4>Ruins of Karath-al-Duun</h4>
+          <p>Pre-Sundering relics, crystallized by ten thousand years of Aether</p>
+        </div>
+      </div>
+
+      <div class="gi reveal" data-cat="landscape"
+        onclick="openLightbox('Aether Crystal Cavern','The power source of all Æthorian civilization — mined with reverence and ceremony. Aether crystals form naturally within certain islands whose cores are especially dense with the magical energy that permeates the sky. A mature crystal takes between 80 and 200 years to grow to harvestable size. The largest specimens can power an entire city district for a decade. Crystal-miners are among the highest-paid workers in Aethoria, second only to senior Weavers, due to the danger of their work and the critical importance of their harvest. Uncontrolled crystal extraction has collapsed three islands in Æthorian history.')">
+        <div class="gi-scene" style="background:linear-gradient(180deg,#030609 0%,#080f24 50%,#0d1630 100%)">
+          <svg viewBox="0 0 300 230" width="100%" height="100%">
+            <defs>
+              <radialGradient id="cg" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(58,111,191,0.22)"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect x="0" y="0" width="300" height="230" fill="url(#cg)"/>
+            <!-- Crystal cluster -->
+            <polygon points="135,48 120,178 150,178" fill="rgba(58,111,191,0.38)" stroke="rgba(100,160,240,0.6)" stroke-width="1"/>
+            <polygon points="155,68 142,178 168,178" fill="rgba(78,128,208,0.32)" stroke="rgba(120,168,250,0.5)" stroke-width="1"/>
+            <polygon points="118,78 102,178 134,178" fill="rgba(38,88,178,0.28)" stroke="rgba(78,138,218,0.48)" stroke-width="0.8"/>
+            <polygon points="172,88 162,178 182,178" fill="rgba(58,108,198,0.28)" stroke="rgba(98,158,238,0.44)" stroke-width="0.8"/>
+            <polygon points="196,58 182,178 210,178" fill="rgba(68,118,198,0.32)" stroke="rgba(108,163,242,0.5)" stroke-width="1"/>
+            <polygon points="98,96 88,178 108,178" fill="rgba(42,92,182,0.24)" stroke="rgba(82,142,222,0.38)" stroke-width="0.8"/>
+            <polygon points="218,82 210,178 226,178" fill="rgba(52,102,192,0.26)" stroke="rgba(92,152,232,0.38)" stroke-width="0.8"/>
+            <!-- Glow tips -->
+            <circle cx="135" cy="50" r="6" fill="rgba(100,160,255,0.85)" filter="url(#g2)"/>
+            <circle cx="196" cy="60" r="5" fill="rgba(120,178,255,0.75)" filter="url(#g2)"/>
+            <circle cx="118" cy="80" r="4" fill="rgba(90,150,245,0.7)" filter="url(#g2)"/>
+            <!-- Floor glow -->
+            <ellipse cx="150" cy="180" rx="130" ry="14" fill="rgba(58,111,191,0.1)" filter="url(#g1)"/>
+            <!-- Base -->
+            <ellipse cx="150" cy="192" rx="125" ry="18" fill="rgba(8,14,36,0.96)" stroke="rgba(58,111,191,0.22)" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <div class="gi-overlay">
+          <span class="gi-tag">Landscape · Sacred</span>
+          <h4>Aether Crystal Cavern</h4>
+          <p>The power source of all Æthorian civilization, mined with reverence</p>
+        </div>
+      </div>
+
+    </div><!-- /masonry -->
+
+    <div class="gallery-info reveal" style="margin-top:60px">
+      <div class="gi-info-card">
+        <h3>About the Archive</h3>
+        <p>The Grand Archive of Solanthis holds over forty thousand visual records spanning the full history of Aethoria. The earliest works were created by Weaver-Scribes who could project scenes directly from memory onto enchanted parchment. Scholars seeking restricted collections may apply to the Council of Winds for a Researcher's Writ, renewable annually.</p>
+      </div>
+      <div class="gi-info-card">
+        <h3>Archival Techniques</h3>
+        <p>Æthorian visual traditions favored Aether-ink and sky-pigments derived from cloud minerals and bioluminescent flora. Each image has been authenticated by the Master Archivist's office and cross-referenced against written accounts. Later traditions introduced Aether-photography — capturing scenes in enchanted crystal plates — which now dominate modern documentation.</p>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:60px 0">
+      <button class="btn btn-gold btn-arrow" onclick="goTo('features')">Explore the Realms</button>
+      <span style="margin:0 12px"></span>
+      <button class="btn btn-ghost" onclick="goTo('home')">Back to Home</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <h3>✦ AETHORIA</h3>
+      <p>The Floating Realm — a fictional world of sky-islands, ancient magic, and a civilization that learned to love the sky after the earth fell away.</p>
+    </div>
+    <div class="footer-nav">
+      <h4>Navigate</h4>
+      <ul>
+        <li><a onclick="goTo('home')">Home</a></li>
+        <li><a onclick="goTo('about')">About Aethoria</a></li>
+        <li><a onclick="goTo('features')">The Seven Realms</a></li>
+        <li><a onclick="goTo('gallery')">Visual Archive</a></li>
+      </ul>
+    </div>
+    <div class="footer-contact">
+      <h4>The Archive</h4>
+      <p>Grand Archive of Solanthis<br>Sun Crown Isle, Level 4<br>Council of Winds District</p>
+      <p style="margin-top:12px;color:var(--gold);font-family:'Cinzel',serif;font-size:0.72rem">Aethermancy: Solaris Branch</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p><span>✦</span> AETHORIA — THE FLOATING REALM <span>✦</span></p>
+    <p>A Fictional World &nbsp;<span>·</span>&nbsp; Grand Archive Record</p>
+  </div>
+</footer>
+
+<script>
+/* ─── CURSOR ─── */
+const cur = document.getElementById('cursor');
+const aura = document.getElementById('cursor-aura');
+let mx=0,my=0,ax=0,ay=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+(function animCursor(){
+  ax+=(mx-ax)*0.12; ay+=(my-ay)*0.12;
+  aura.style.left=ax+'px';aura.style.top=ay+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('button,a,.gi,.lore-card,.realm-card,.magic-pill,.f-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cur.style.width='18px';cur.style.height='18px';
+    cur.style.background='var(--gold2)';
+    aura.style.width='55px';aura.style.height='55px';
+    aura.style.borderColor='rgba(201,168,76,0.7)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cur.style.width='12px';cur.style.height='12px';
+    cur.style.background='var(--gold)';
+    aura.style.width='40px';aura.style.height='40px';
+    aura.style.borderColor='rgba(201,168,76,0.4)';
+  });
+});
+
+/* ─── LOADER ─── */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hidden');
+    triggerReveal();
+  },2200);
+});
+
+/* ─── STARFIELD CANVAS ─── */
+const cv=document.getElementById('sky');
+const cx2=cv.getContext('2d');
+let stars=[];
+function resizeCv(){cv.width=innerWidth;cv.height=innerHeight}
+function initStars(){
+  stars=Array.from({length:260},()=>({
+    x:Math.random()*cv.width,y:Math.random()*cv.height,
+    r:Math.random()*1.5+0.2,
+    a:Math.random()*0.7+0.15,
+    speed:Math.random()*0.006+0.002,
+    phase:Math.random()*Math.PI*2,
+  }));
+}
+function drawStars(t){
+  cx2.clearRect(0,0,cv.width,cv.height);
+  stars.forEach(s=>{
+    const alpha=s.a*(0.65+0.35*Math.sin(t*s.speed+s.phase));
+    cx2.beginPath();cx2.arc(s.x,s.y,s.r,0,Math.PI*2);
+    cx2.fillStyle=`rgba(240,236,224,${alpha})`;cx2.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+resizeCv();initStars();drawStars(0);
+window.addEventListener('resize',()=>{resizeCv();initStars();});
+
+/* ─── SCROLL ─── */
+window.addEventListener('scroll',()=>{
+  const prog=document.getElementById('progress');
+  const pct=(scrollY/(document.body.scrollHeight-innerHeight))*100;
+  prog.style.width=pct+'%';
+  const nav=document.getElementById('nav');
+  nav.classList.toggle('scrolled',scrollY>60);
+  triggerReveal();
+  triggerBars();
+  triggerCounters();
+});
+
+/* ─── PAGE NAVIGATION ─── */
+const pages=['home','about','features','gallery'];
+function goTo(id){
+  pages.forEach(p=>{
+    const el=document.getElementById(p);
+    el.classList.remove('active','page-enter');
+    el.style.display='none';
+  });
+  document.querySelectorAll('.nav-links a,.mobile-menu a').forEach(a=>{
+    a.classList.remove('active');
+  });
+  const page=document.getElementById(id);
+  page.style.display='block';
+  void page.offsetWidth; // reflow
+  page.classList.add('active','page-enter');
+  const navEl=document.getElementById('nl-'+id);
+  if(navEl)navEl.classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+  setTimeout(()=>{triggerReveal();triggerBars();triggerCounters();},80);
+}
+
+/* ─── MOBILE MENU ─── */
+function toggleMobile(){
+  const mob=document.getElementById('mob');
+  const ham=document.getElementById('ham');
+  mob.classList.toggle('open');
+  ham.classList.toggle('open');
+}
+function closeMob(){
+  document.getElementById('mob').classList.remove('open');
+  document.getElementById('ham').classList.remove('open');
+}
+
+/* ─── REVEAL ANIMATIONS ─── */
+function triggerReveal(){
+  document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach((el,i)=>{
+    const rect=el.getBoundingClientRect();
+    if(rect.top<innerHeight*0.92){
+      setTimeout(()=>el.classList.add('up'),i*30);
+    }
+  });
+}
+
+/* ─── STAT BARS ─── */
+let barsTriggered=false;
+function triggerBars(){
+  if(barsTriggered)return;
+  document.querySelectorAll('.bar-fill').forEach(el=>{
+    const rect=el.getBoundingClientRect();
+    if(rect.top<innerHeight*1.1){
+      barsTriggered=true;
+      document.querySelectorAll('.bar-fill').forEach(b=>{
+        b.style.width=(b.dataset.width||'0')+'%';
+      });
+    }
+  });
+}
+
+/* ─── COUNTER ANIMATION ─── */
+let countersTriggered=false;
+function triggerCounters(){
+  if(countersTriggered)return;
+  const nums=document.querySelectorAll('.stat-num[data-count]');
+  if(!nums.length)return;
+  const first=nums[0].getBoundingClientRect();
+  if(first.top>innerHeight)return;
+  countersTriggered=true;
+  nums.forEach(el=>{
+    const target=parseInt(el.dataset.count);
+    const dur=1600;
+    const step=dur/60;
+    let current=0;
+    const inc=target/(dur/16);
+    const timer=setInterval(()=>{
+      current=Math.min(current+inc,target);
+      el.textContent=Math.floor(current).toLocaleString()+(target===10000?'':'+');
+      if(current>=target){el.textContent=target.toLocaleString()+(target===10000?'+':'M'==='M'?'':'+');clearInterval(timer);
+        if(target===47)el.textContent='47M';
+        else if(target===10000)el.textContent='10K+';
+        else el.textContent=target+'+';
+      }
+    },16);
+  });
+}
+
+/* ─── LIGHTBOX ─── */
+function openLightbox(title,body){
+  document.getElementById('lb-title').textContent=title;
+  document.getElementById('lb-body').innerHTML=body.replace(/\n/g,'<br>');
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('lightbox').addEventListener('click',function(e){
+  if(e.target===this)closeLightbox();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox();});
+
+/* ─── GALLERY FILTER ─── */
+function filterGallery(btn,cat){
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.gi').forEach(gi=>{
+    if(cat==='all'||gi.dataset.cat===cat){
+      gi.style.opacity='1';gi.style.transform='';gi.style.pointerEvents='';
+    } else {
+      gi.style.opacity='0.15';gi.style.transform='scale(0.96)';gi.style.pointerEvents='none';
+    }
+    gi.style.transition='opacity 0.45s ease,transform 0.45s ease';
+  });
+}
+
+/* ─── INIT ─── */
+setTimeout(()=>{triggerReveal();},300);
+</script>
+</body>
+</html>
